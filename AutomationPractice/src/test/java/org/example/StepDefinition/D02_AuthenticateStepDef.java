@@ -6,7 +6,7 @@ import io.cucumber.java.en.When;
 import org.example.Pages.P02_AuthenticatPage;
 import org.testng.asserts.SoftAssert;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 public class D02_AuthenticateStepDef {
     P02_AuthenticatPage authenticate=new P02_AuthenticatPage();
@@ -15,12 +15,12 @@ public class D02_AuthenticateStepDef {
     public void authenticateNewUser(String email,String pass){
         authenticate.email().sendKeys(email);
         authenticate.pass().sendKeys(pass);
-        Hooks.driver.manage().timeouts().implicitlyWait(1, TimeUnit.SECONDS);
+        Hooks.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
     }
     @And("And user clicks sign button")
     public void userClickSign(){
         authenticate.signsub().click();
-        Hooks.driver.manage().timeouts().implicitlyWait(2, TimeUnit.SECONDS);
+        Hooks.driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
     }
 
     @Then("user Authenticated successfully")

@@ -1,0 +1,31 @@
+# Build output
+target/
+bin/
+build/
+out/
+
+# Test reports (generated on every run)
+test-output/
+allure-results/
+allure-report/
+reports/
+
+# Driver binaries (Selenium Manager downloads them)
+*.exe
+
+# Large media (keep demo media under 10 MB in docs/)
+*.mp4
+reportScreeenshotandVideos/
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store

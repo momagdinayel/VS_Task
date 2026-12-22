@@ -4,26 +4,32 @@ import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.remote.DesiredCapabilities;
-import java.util.concurrent.TimeUnit;
+import org.openqa.selenium.chrome.ChromeOptions;
+import java.time.Duration;
 
 public class Hooks {
     public static WebDriver driver;
     @Before
     public static void open_browser(){
-        WebDriverManager.chromedriver().setup();
-        DesiredCapabilities caps=new DesiredCapabilities();
-        caps.setCapability("resolution", "1024x768");
-        driver=new ChromeDriver(caps);
-        driver.manage().window().setSize(new Dimension(1024,768));
-        driver.manage().timeouts().implicitlyWait(8, TimeUnit.SECONDS);
+        // Selenium Manager (built into Selenium 4.6+) downloads the matching chromedriver automatically.
+        // Run headless in CI with: mvn test -Dheadless=true
+        boolean headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
+        ChromeOptions options = new ChromeOptions();
+        if (headless) {
+            options.addArguments("--headless=new", "--window-size=1920,1080");
+        }
+        driver=new ChromeDriver(options);
+        if (!headless) {
+            driver.manage().window().setSize(new Dimension(1024,768));
+        }
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(8));
     }
 
     @After
-    public static void quit_browser() throws InterruptedException {
-        Thread.sleep(2000);
-        driver.quit();
+    public static void quit_browser() {
+        if (driver != null) {
+            driver.quit();
+        }
     }
 }
