@@ -1,0 +1,75 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1" # weekly, catches changes on the target sites
+
+jobs:
+  api-tests:
+    name: RestassuredTask (REST Assured API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: RestassuredTask
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run API tests against JSONPlaceholder
+        run: mvn -B test
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-reports
+          path: RestassuredTask/target/surefire-reports/
+          retention-days: 14
+
+  ui-tests:
+    name: AutomationPractice (Selenium UI, dry run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: AutomationPractice
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # automationpractice.com is offline, so CI compiles the suite and runs Cucumber in
+      # dry-run mode: every Gherkin step must match a step definition, but no browser is opened.
+      - name: Compile and dry-run the Cucumber scenarios
+        run: mvn -B verify -Dcucumber.execution.dry-run=true -Dheadless=true
+
+      - name: Fail the job if any scenario failed
+        # surefire runs with testFailureIgnore=true so the HTML reports are always generated
+        run: |
+          f=target/surefire-reports/TEST-org.example.Runner.Runner.xml
+          grep -q 'failures="0"' "$f" && grep -q 'errors="0"' "$f" \
+            || { echo "::error::One or more scenarios failed - see the ui-test-reports artifact"; exit 1; }
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-test-reports
+          path: |
+            AutomationPractice/target/cucumberReports/
+            AutomationPractice/target/surefire-reports/
+          retention-days: 14
